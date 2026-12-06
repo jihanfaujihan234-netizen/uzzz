@@ -238,7 +238,7 @@ export const experience = [
     role: 'Teknik Komputer dan Jaringan',
     place: 'SMK Alhadiid 1 Cileungsi',
     tag: 'TKJ',
-    logo: '/media/mflash.png',
+    logo: '/media/tkj.png',
     points: [
       'Mengonfigurasi jaringan MikroTik dan instalasi kabel LAN.',
       'Mengelola server Debian/Linux menggunakan Apache dan Nginx.',

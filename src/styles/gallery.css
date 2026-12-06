@@ -93,14 +93,32 @@
 .my-gallery-folders {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
-  gap: clamp(24px, 4vw, 52px);
+  gap: clamp(28px, 4vw, 56px);
+  padding: clamp(12px, 2vw, 28px) 0 clamp(8px, 2vw, 20px);
 }
 
-.my-gallery-folders .folder-card {
-  flex: 1 1 240px;
-  min-width: 240px;
-  max-width: 340px;
+.gallery-folder {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+}
+
+.gallery-folder:hover,
+.gallery-folder:focus-within {
+  z-index: 4;
+}
+
+.gallery-folder.is-open {
+  z-index: 8;
+}
+
+@media (max-width: 899px) {
+  .gallery-folder {
+    flex: 1 0 100%;
+  }
 }
 
 .float-stage {

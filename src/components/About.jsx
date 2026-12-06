@@ -10,11 +10,19 @@ import {
   School,
 } from 'lucide-react'
 import TopoCanvas from './TopoCanvas'
-import FolderCard from './FolderCard'
+import Folder from './Folder/Folder'
 import { education, experience, folders, profile } from '../data/site'
 import { useReveal } from '../hooks/useReveal'
 import { usePortfolio } from '../context/PortfolioContext'
 import { useSmoothScroll } from '../context/SmoothScrollContext'
+
+const getFolderScale = () => {
+  if (typeof window === 'undefined') return 1.22
+  const width = window.innerWidth
+  if (width <= 640) return 0.85
+  if (width <= 1079) return 1
+  return 1.22
+}
 
 function SchoolMap({ item }) {
   if (!item.map) return null
@@ -119,10 +127,19 @@ export default function About() {
   const photoRef = useRef(null)
   const hintTimerRef = useRef(0)
   const [hinting, setHinting] = useState(false)
+  const [openFolderId, setOpenFolderId] = useState(null)
+  const [folderScale, setFolderScale] = useState(getFolderScale)
   const { goToTab } = usePortfolio()
   const { scrollTo } = useSmoothScroll()
 
   useReveal(aboutRef)
+
+  useEffect(() => {
+    const updateScale = () => setFolderScale(getFolderScale())
+    updateScale()
+    window.addEventListener('resize', updateScale)
+    return () => window.removeEventListener('resize', updateScale)
+  }, [])
 
   useEffect(() => {
     const photo = photoRef.current
@@ -302,7 +319,37 @@ export default function About() {
 
         <div className="about-folders" data-reveal>
           {folders.map(folder => (
-            <FolderCard folder={folder} key={folder.id} onOpen={goToTab} />
+            <div
+              className={`about-folder${openFolderId === folder.id ? ' is-open' : ''}`}
+              key={folder.id}
+            >
+              <Folder
+                mode="book"
+                variant="glass"
+                color="#7aa7ff"
+                theme="dark"
+                label={`${folder.count} ${folder.label}`}
+                size={folderScale}
+                layout="spread"
+                draggable={false}
+                open={openFolderId === folder.id}
+                onOpenChange={open =>
+                  setOpenFolderId(current => {
+                    if (open) return folder.id
+                    return current === folder.id ? null : current
+                  })
+                }
+                items={folder.images.map((image, index) => ({
+                  title: `${folder.label} ${index + 1}`,
+                  image,
+                  alt: `${folder.label} ${index + 1}`,
+                }))}
+                onItemClick={() => {
+                  setOpenFolderId(null)
+                  goToTab(folder.id)
+                }}
+              />
+            </div>
           ))}
         </div>
       </div>

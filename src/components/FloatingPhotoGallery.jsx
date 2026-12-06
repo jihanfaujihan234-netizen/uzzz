@@ -184,6 +184,7 @@ export default function FloatingPhotoGallery({
   title,
   count,
   folderId,
+  initialPhotoId,
   onBack,
 }) {
   const sceneRef = useRef(null)
@@ -195,7 +196,11 @@ export default function FloatingPhotoGallery({
   const suppressClickRef = useRef(false)
   const closingRef = useRef(false)
   const [compact, setCompact] = useState(false)
-  const [activeIndex, setActiveIndex] = useState(null)
+  const [activeIndex, setActiveIndex] = useState(() => {
+    if (!initialPhotoId) return null
+    const index = photos.findIndex(photo => photo.id === initialPhotoId)
+    return index >= 0 ? index : null
+  })
   const [closing, setClosing] = useState(false)
   const { stop, start } = useSmoothScroll()
 

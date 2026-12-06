@@ -2,14 +2,25 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, Images } from 'lucide-react'
 import FloatingPhotoGallery from '../components/FloatingPhotoGallery'
-import FolderCard from '../components/FolderCard'
+import Folder from '../components/Folder/Folder'
 import { myGalleryFolders } from '../data/site'
 import { useReveal } from '../hooks/useReveal'
 import { useSmoothScroll } from '../context/SmoothScrollContext'
 
+const getFolderScale = () => {
+  if (typeof window === 'undefined') return 1.22
+  const width = window.innerWidth
+  if (width <= 640) return 0.85
+  if (width <= 1079) return 1
+  return 1.22
+}
+
 export default function GalleryPage() {
   const pageRef = useRef(null)
   const [activeFolderId, setActiveFolderId] = useState(null)
+  const [initialPhotoId, setInitialPhotoId] = useState(null)
+  const [previewFolderId, setPreviewFolderId] = useState(null)
+  const [folderScale, setFolderScale] = useState(getFolderScale)
   const { scrollTo } = useSmoothScroll()
 
   useReveal(pageRef, [activeFolderId])
@@ -19,24 +30,28 @@ export default function GalleryPage() {
     window.scrollTo(0, 0)
   }, [])
 
+  useEffect(() => {
+    const updateScale = () => setFolderScale(getFolderScale())
+    updateScale()
+    window.addEventListener('resize', updateScale)
+    return () => window.removeEventListener('resize', updateScale)
+  }, [])
+
   const activeFolder = activeFolderId
     ? myGalleryFolders.find(folder => folder.id === activeFolderId)
     : null
 
-  const folderCards = myGalleryFolders.map(folder => ({
-    id: folder.id,
-    label: folder.label,
-    count: folder.images.length,
-    images: folder.images.slice(0, 3).map(image => image.src),
-  }))
-
-  const openFolder = id => {
+  const openFolder = (id, photoId = null) => {
+    setPreviewFolderId(null)
     setActiveFolderId(id)
+    setInitialPhotoId(photoId)
     scrollTo(0, { duration: 0.9 })
   }
 
   const closeFolder = () => {
+    setPreviewFolderId(null)
     setActiveFolderId(null)
+    setInitialPhotoId(null)
     scrollTo(0, { duration: 0.9 })
   }
 
@@ -52,6 +67,7 @@ export default function GalleryPage() {
           title={activeFolder.label}
           count={activeFolder.images.length}
           folderId={activeFolder.id}
+          initialPhotoId={initialPhotoId}
           onBack={closeFolder}
         />
       ) : (
@@ -75,7 +91,7 @@ export default function GalleryPage() {
               <h1 className="gallery-page-title">MY GALERY</h1>
               <p className="gallery-page-sub">
                 Arsip foto perjalanan hidup, dari masa kecil sampai kenangan
-                sekolah. Pilih folder untuk melihat isinya.
+                sekolah. Buka folder, lalu klik fotonya untuk memperbesar.
               </p>
             </header>
 
@@ -84,12 +100,37 @@ export default function GalleryPage() {
               aria-label="Folder galeri"
               data-reveal
             >
-              {folderCards.map(folder => (
-                <FolderCard
+              {myGalleryFolders.map(folder => (
+                <div
                   key={folder.id}
-                  folder={folder}
-                  onOpen={openFolder}
-                />
+                  className={`gallery-folder${previewFolderId === folder.id ? ' is-open' : ''}`}
+                >
+                  <Folder
+                    mode="book"
+                    variant="glass"
+                    color="#7aa7ff"
+                    theme="dark"
+                    label={folder.label}
+                    size={folderScale}
+                    layout="spread"
+                    draggable={false}
+                    items={folder.images.slice(0, 6).map(image => ({
+                      title: image.alt,
+                      image: image.src,
+                      alt: image.alt,
+                      photoId: image.id,
+                    }))}
+                    onOpenChange={open =>
+                      setPreviewFolderId(current => {
+                        if (open) return folder.id
+                        return current === folder.id ? null : current
+                      })
+                    }
+                    onItemClick={item =>
+                      openFolder(folder.id, item?.photoId ?? null)
+                    }
+                  />
+                </div>
               ))}
             </section>
           </div>
