@@ -54,8 +54,8 @@ end $$;
 3. Salin **Project URL** dan **anon/publishable key** dari Project Settings > API Keys ke `.env.local` (jangan memakai service_role/secret key di frontend):
 
 ```env
-VITE_SUPABASE_URL=https://xxxx.supabase.co
-VITE_SUPABASE_ANON_KEY=sb_publishable_xxxx
+VITE_SUPABASE_URL=https://mnnmemtlpudalsbpgyhp.supabase.co
+VITE_SUPABASE_ANON_KEY=sb_publishable_ykeYUa2gQnolcC1Jnbt3vg_kSrPMUbV
 ```
 
 Setelah mengubah `.env.local`, hentikan lalu jalankan ulang `npm run dev` agar Vite memuat variabel baru.
