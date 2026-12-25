@@ -1,9 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ArrowLeft, ChevronLeft, ChevronRight, ImagePlus, LogOut, X } from 'lucide-react'
+import {
+  ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
+  ImagePlus,
+  LogOut,
+  ShieldCheck,
+  X,
+} from 'lucide-react'
 import TopoCanvas from './TopoCanvas'
 import { useSmoothScroll } from '../context/SmoothScrollContext'
 
+const WATERMARK_TEXT = 'MY GALERY · JIHAN FAUZI'
 const ROTATIONS = [-8, 5, 10, -4, 7, -6, 3, -10, 8, -3, 6, -7, -5, 4, -9, 2, 9, -2]
 const WIDTHS = [16, 13, 18, 14, 17, 13.5, 15, 19, 14, 16.5, 13.8, 17.5, 14.2, 18, 12.8, 15.6, 17, 13.2]
 const ANCHORS = {
@@ -177,6 +186,28 @@ function buildLayout(index, positions, total) {
     delay: index * 90,
     depth: 8 + (index % 4) * 6,
   }
+}
+
+function PhotoShield({ variant = 'card' }) {
+  const columns = variant === 'lightbox' ? 5 : 3
+  const rows = variant === 'lightbox' ? 6 : 3
+  const cells = Array.from({ length: columns * rows }, (_, index) => index)
+
+  return (
+    <span
+      className={`photo-shield photo-shield--${variant}`}
+      aria-hidden="true"
+    >
+      <span
+        className="photo-shield-watermarks"
+        style={{ '--wm-cols': columns }}
+      >
+        {cells.map(cell => (
+          <span key={cell}>{WATERMARK_TEXT}</span>
+        ))}
+      </span>
+    </span>
+  )
 }
 
 export default function FloatingPhotoGallery({
@@ -428,6 +459,8 @@ export default function FloatingPhotoGallery({
       className="float-stage"
       data-folder={folderId || undefined}
       aria-label={`Galeri ${title}`}
+      onContextMenu={event => event.preventDefault()}
+      onDragStart={event => event.preventDefault()}
     >
       <div className="float-stage-bg" aria-hidden="true">
         <TopoCanvas variant="dark" />
@@ -524,14 +557,17 @@ export default function FloatingPhotoGallery({
                   >
                     <span className="float-bob">
                       <span className="float-frame">
-                        <img
-                          src={photo.src}
-                          alt={photo.alt}
-                          loading={index < 4 ? 'eager' : 'lazy'}
-                          decoding="async"
-                          fetchPriority={index < 3 ? 'high' : 'auto'}
-                          draggable="false"
-                        />
+                        <span className="float-photo-protect">
+                          <img
+                            src={photo.src}
+                            alt={photo.alt}
+                            loading={index < 4 ? 'eager' : 'lazy'}
+                            decoding="async"
+                            fetchPriority={index < 3 ? 'high' : 'auto'}
+                            draggable="false"
+                          />
+                          <PhotoShield variant="card" />
+                        </span>
                       </span>
                     </span>
                   </span>
@@ -558,6 +594,8 @@ export default function FloatingPhotoGallery({
               aria-modal="true"
               aria-label={activePhoto.alt}
               onClick={closeLightbox}
+              onContextMenu={event => event.preventDefault()}
+              onDragStart={event => event.preventDefault()}
               onTouchStart={handleTouchStart}
               onTouchEnd={handleTouchEnd}
             >
@@ -585,12 +623,19 @@ export default function FloatingPhotoGallery({
               <figure
                 className="float-lightbox-frame"
                 onClick={event => event.stopPropagation()}
+                onContextMenu={event => event.preventDefault()}
               >
                 <img
                   key={activePhoto.id}
                   src={activePhoto.src}
                   alt={activePhoto.alt}
+                  draggable="false"
                 />
+                <PhotoShield variant="lightbox" />
+                <span className="float-lightbox-shield-badge">
+                  <ShieldCheck size={14} aria-hidden="true" />
+                  Dilindungi
+                </span>
               </figure>
 
               <button

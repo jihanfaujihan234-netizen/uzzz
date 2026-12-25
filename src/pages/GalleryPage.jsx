@@ -74,6 +74,8 @@ export default function GalleryPage() {
     <main
       className={`gallery-page${activeFolder ? ' gallery-page--stage' : ''}`}
       ref={pageRef}
+      onContextMenu={event => event.preventDefault()}
+      onDragStart={event => event.preventDefault()}
     >
       {activeFolder ? (
         <FloatingPhotoGallery

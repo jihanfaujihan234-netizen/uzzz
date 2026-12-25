@@ -5,6 +5,9 @@
   background: #030712;
   color: #f0f0ff;
   overflow: hidden;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .gallery-page--stage {
@@ -318,6 +321,17 @@
     box-shadow 0.35s ease;
 }
 
+.float-photo-protect {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #e2e8f0;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 .float-frame img {
   display: block;
   width: 100%;
@@ -325,8 +339,67 @@
   border-radius: 4px;
   background: #e2e8f0;
   object-fit: cover;
+  pointer-events: none;
   user-select: none;
+  -webkit-user-drag: none;
   transition: filter 0.35s ease;
+}
+
+/* Watermark + shield layer above every photo (grid cards and lightbox) */
+.photo-shield {
+  position: absolute;
+  z-index: 2;
+  display: block;
+  overflow: hidden;
+  border-radius: 4px;
+  cursor: inherit;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.photo-shield--card {
+  inset: 0;
+}
+
+.photo-shield--lightbox {
+  inset: clamp(8px, 1.2vw, 14px);
+  border-radius: 6px;
+}
+
+.photo-shield-watermarks {
+  position: absolute;
+  inset: -55%;
+  display: grid;
+  grid-template-columns: repeat(var(--wm-cols, 3), max-content);
+  align-content: space-around;
+  justify-content: space-around;
+  gap: 8px 12px;
+  opacity: 0.36;
+  transform: rotate(-24deg);
+  pointer-events: none;
+}
+
+.photo-shield-watermarks span {
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  line-height: 1.1;
+  text-shadow: 0 1px 3px rgba(2, 6, 23, 0.7);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.photo-shield--lightbox .photo-shield-watermarks {
+  gap: 18px 26px;
+  opacity: 0.3;
+}
+
+.photo-shield--lightbox .photo-shield-watermarks span {
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  text-shadow: 0 1px 4px rgba(2, 6, 23, 0.75);
 }
 
 .float-card:hover,
@@ -434,6 +507,9 @@
   padding: clamp(20px, 5vw, 64px);
   background: rgba(6, 10, 20, 0.82);
   backdrop-filter: blur(14px);
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
   animation: float-lightbox-in 0.28s ease both;
 }
 
@@ -447,6 +523,7 @@
 }
 
 .float-lightbox-frame {
+  position: relative;
   display: flex;
   max-width: min(1060px, 92vw);
   max-height: calc(100svh - 64px);
@@ -464,6 +541,32 @@
   max-height: calc(100svh - 96px);
   border-radius: 6px;
   object-fit: contain;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.float-lightbox-shield-badge {
+  position: absolute;
+  right: clamp(16px, 2vw, 24px);
+  bottom: clamp(16px, 2vw, 24px);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+  background: rgba(6, 10, 20, 0.62);
+  color: #e2e8f0;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.1;
+  text-transform: uppercase;
+  backdrop-filter: blur(8px);
+  pointer-events: none;
 }
 
 .float-lightbox-close {
