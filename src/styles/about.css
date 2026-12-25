@@ -636,7 +636,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: clamp(48px, 6vw, 112px);
+  gap: clamp(56px, 7.5vw, 168px);
   margin-top: clamp(64px, 8vw, 90px);
 }
 

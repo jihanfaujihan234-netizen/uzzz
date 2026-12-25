@@ -18,11 +18,15 @@ import { usePortfolio } from '../context/PortfolioContext'
 import { useSmoothScroll } from '../context/SmoothScrollContext'
 
 const getFolderScale = () => {
-  if (typeof window === 'undefined') return 1.22
+  if (typeof window === 'undefined') return 1.4
   const width = window.innerWidth
-  if (width <= 640) return 0.85
-  if (width <= 1079) return 1
-  return 1.22
+  if (width <= 640) return 0.95
+  if (width <= 767.98) return 1
+  if (width <= 899.98) return 1.02
+  if (width <= 1079.98) return 1.08
+  if (width <= 1279.98) return 1.24
+  if (width <= 1439.98) return 1.34
+  return 1.4
 }
 
 function SchoolMap({ item }) {
