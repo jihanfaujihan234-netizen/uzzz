@@ -10,7 +10,12 @@ import {
   ShieldCheck,
   User,
 } from 'lucide-react'
+import { FaWhatsapp } from 'react-icons/fa'
 import { useAuth } from '../context/AuthContext'
+
+const ADMIN_WHATSAPP_URL = `https://wa.me/6281541151157?text=${encodeURIComponent(
+  'Halo Admin, saya ingin masuk untuk melihat My Gallery.',
+)}`
 
 function PhoneLockIllustration() {
   return (
@@ -408,6 +413,19 @@ export default function AdminLoginPage() {
                 Jika Ingin Masuk Untuk Melihat my Galery Harap Chat Admin
                 Terlebih Dahulu
               </p>
+              <a
+                className="admin-login-whatsapp"
+                href={ADMIN_WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Chat Admin via WhatsApp di nomor 0815-4115-1157"
+              >
+                <FaWhatsapp
+                  className="admin-login-whatsapp-icon"
+                  aria-hidden="true"
+                />
+                <span>Chat Admin via WhatsApp</span>
+              </a>
             </header>
 
             <form
