@@ -149,7 +149,7 @@ const myGalleryImageList = Object.entries(myGalleryImages)
   .sort((a, b) => a.id.localeCompare(b.id))
 
 export const myGalleryFolders = [
-  { id: 'waktu-kecil-besar', label: 'Waktu Kecil-Besar' },
+  { id: 'waktu-kecil-besar', label: 'My Kenangan' },
   { id: 'kenangan-smp', label: 'Kenangan SMP' },
   { id: 'kenangan-smk', label: 'Kenangan SMK' },
 ].map(folder => ({
