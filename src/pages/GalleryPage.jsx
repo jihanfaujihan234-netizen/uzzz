@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { ArrowLeft, Images } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import { ArrowLeft, Images, LogOut } from 'lucide-react'
 import FloatingPhotoGallery from '../components/FloatingPhotoGallery'
 import Folder from '../components/Folder/Folder'
 import { myGalleryFolders } from '../data/site'
 import { useReveal } from '../hooks/useReveal'
+import { useAuth } from '../context/AuthContext'
 import { useSmoothScroll } from '../context/SmoothScrollContext'
 
 const getFolderScale = () => {
@@ -21,6 +22,9 @@ export default function GalleryPage() {
   const [initialPhotoId, setInitialPhotoId] = useState(null)
   const [previewFolderId, setPreviewFolderId] = useState(null)
   const [folderScale, setFolderScale] = useState(getFolderScale)
+  const [loggingOut, setLoggingOut] = useState(false)
+  const { logout } = useAuth()
+  const navigate = useNavigate()
   const { scrollTo } = useSmoothScroll()
 
   useReveal(pageRef, [activeFolderId])
@@ -55,6 +59,17 @@ export default function GalleryPage() {
     scrollTo(0, { duration: 0.9 })
   }
 
+  const handleLogout = async () => {
+    if (loggingOut) return
+    setLoggingOut(true)
+    try {
+      await logout()
+      navigate('/admin-login', { replace: true })
+    } finally {
+      setLoggingOut(false)
+    }
+  }
+
   return (
     <main
       className={`gallery-page${activeFolder ? ' gallery-page--stage' : ''}`}
@@ -69,6 +84,8 @@ export default function GalleryPage() {
           folderId={activeFolder.id}
           initialPhotoId={initialPhotoId}
           onBack={closeFolder}
+          onLogout={handleLogout}
+          loggingOut={loggingOut}
         />
       ) : (
         <>
@@ -81,6 +98,16 @@ export default function GalleryPage() {
                 <ArrowLeft size={18} aria-hidden="true" />
                 Kembali ke About
               </Link>
+
+              <button
+                type="button"
+                className="gallery-logout-btn"
+                onClick={handleLogout}
+                disabled={loggingOut}
+              >
+                <LogOut size={16} aria-hidden="true" />
+                {loggingOut ? 'Keluar...' : 'LOGOUT'}
+              </button>
             </div>
 
             <header className="gallery-page-head" data-reveal>

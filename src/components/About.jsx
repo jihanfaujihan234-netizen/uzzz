@@ -13,6 +13,7 @@ import TopoCanvas from './TopoCanvas'
 import Folder from './Folder/Folder'
 import { education, experience, folders, profile } from '../data/site'
 import { useReveal } from '../hooks/useReveal'
+import { useAuth } from '../context/AuthContext'
 import { usePortfolio } from '../context/PortfolioContext'
 import { useSmoothScroll } from '../context/SmoothScrollContext'
 
@@ -129,8 +130,11 @@ export default function About() {
   const [hinting, setHinting] = useState(false)
   const [openFolderId, setOpenFolderId] = useState(null)
   const [folderScale, setFolderScale] = useState(getFolderScale)
+  const { isAuthenticated } = useAuth()
   const { goToTab } = usePortfolio()
   const { scrollTo } = useSmoothScroll()
+
+  const galleryDestination = isAuthenticated ? '/gallery' : '/admin-login'
 
   useReveal(aboutRef)
 
@@ -244,7 +248,8 @@ export default function About() {
             </a>
             <Link
               className="btn-primary about-desktop-action about-gallery-action"
-              to="/gallery"
+              to={galleryDestination}
+              state={{ from: '/gallery' }}
             >
               <Images size={16} aria-hidden="true" />
               MY GALERY
@@ -273,7 +278,11 @@ export default function About() {
               <FileText size={16} aria-hidden="true" />
               View CV
             </a>
-            <Link className="btn-primary" to="/gallery">
+            <Link
+              className="btn-primary"
+              to={galleryDestination}
+              state={{ from: '/gallery' }}
+            >
               <Images size={16} aria-hidden="true" />
               MY GALERY
             </Link>

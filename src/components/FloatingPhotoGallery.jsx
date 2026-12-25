@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ArrowLeft, ChevronLeft, ChevronRight, ImagePlus, X } from 'lucide-react'
+import { ArrowLeft, ChevronLeft, ChevronRight, ImagePlus, LogOut, X } from 'lucide-react'
 import TopoCanvas from './TopoCanvas'
 import { useSmoothScroll } from '../context/SmoothScrollContext'
 
@@ -186,6 +186,8 @@ export default function FloatingPhotoGallery({
   folderId,
   initialPhotoId,
   onBack,
+  onLogout,
+  loggingOut = false,
 }) {
   const sceneRef = useRef(null)
   const parallaxRefs = useRef([])
@@ -448,7 +450,19 @@ export default function FloatingPhotoGallery({
           <h1 className="float-stage-title">{title}</h1>
           <span className="float-stage-count">{total} foto</span>
         </div>
-        <span className="float-stage-spacer" aria-hidden="true" />
+        {onLogout ? (
+          <button
+            type="button"
+            className="gallery-logout-btn gallery-logout-btn--stage"
+            onClick={onLogout}
+            disabled={loggingOut}
+          >
+            <LogOut size={16} aria-hidden="true" />
+            {loggingOut ? 'Keluar...' : 'LOGOUT'}
+          </button>
+        ) : (
+          <span className="float-stage-spacer" aria-hidden="true" />
+        )}
       </div>
 
       {photos.length > 0 ? (

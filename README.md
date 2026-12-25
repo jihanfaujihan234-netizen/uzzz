@@ -55,7 +55,7 @@ end $$;
 
 ```env
 VITE_SUPABASE_URL=https://mnnmemtlpudalsbpgyhp.supabase.co
-VITE_SUPABASE_ANON_KEY=sb_publishable_ykeYUa2gQnolcC1Jnbt3vg_kSrPMUbV
+VITE_SUPABASE_ANON_KEY=sb_publishable_y8yuHugtjYQU95Ny0K4vIQ_qY68--im
 ```
 
 Setelah mengubah `.env.local`, hentikan lalu jalankan ulang `npm run dev` agar Vite memuat variabel baru.
@@ -64,4 +64,14 @@ Setelah mengubah `.env.local`, hentikan lalu jalankan ulang `npm run dev` agar V
 
 Tanpa konfigurasi ini, form komentar dinonaktifkan karena komentar hanya disimpan di Supabase.
 
-"# uzzz" 
+## Admin Login MY GALERY (Backend Hash + HttpOnly Cookie)
+
+Halaman `/gallery` dilindungi oleh backend autentikasi di [server/adminAuth.js](file:///C:/Users/FAUZI/Documents/uzi-portfolio/server/adminAuth.js) (terpasang sebagai middleware Vite dev/preview dan Serverless Function Vercel di `api/auth/*`). Password tidak pernah disimpan di kode frontend; seluruh verifikasi dilakukan di sisi server menggunakan salted `scrypt` (`crypto.scryptSync` + `crypto.timingSafeEqual`) dan sesi cookie `HttpOnly` bertanda tangan HMAC-SHA256.
+
+Variabel environment server yang diperlukan di `.env.local` (lokal) dan **Vercel Settings > Environment Variables** (produksi):
+
+- `ADMIN_USERNAME` — username admin (`uzi`)
+- `ADMIN_PASSWORD_HASHES` — daftar hash salted `scrypt` dipisahkan koma (`salt:hashHex,...`)
+- `ADMIN_SESSION_SECRET` — secret acak minimal 32 karakter untuk menandatangani cookie sesi
+
+"# uzzz"  
